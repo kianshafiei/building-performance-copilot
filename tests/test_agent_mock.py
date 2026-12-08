@@ -44,3 +44,31 @@ def test_ollama_loop(monkeypatch):
     monkeypatch.setattr(A.requests, "post", lambda *a, **k: R(next(replies)))
     t = A.ask("total temperature?", "ollama")
     assert t.calls[0]["result"]["status"] == "UNSUPPORTED" and t.status == "UNSUPPORTED"
+
+
+def test_nan_results_are_sent_as_null():
+    import math
+    from bpc.agent import _clean
+    out = _clean({"rows": [{"value": float("nan")}, {"value": float("inf")}, {"value": 1.5}], "n": 2})
+    assert out["rows"][0]["value"] is None and out["rows"][1]["value"] is None and out["rows"][2]["value"] == 1.5
+    import json
+    json.dumps(out, allow_nan=False)
+
+
+def test_gemini_retries_after_rate_limit(monkeypatch):
+    import bpc.agent as A
+
+    class R:
+        def __init__(self, code, body):
+            self.status_code, self.text, self._b = code, body, body
+        def json(self):
+            import json
+            return json.loads(self._b)
+
+    replies = [R(429, '{"error": {"details": [{"retryDelay": "0s"}]}}'),
+               R(200, '{"candidates": [{"content": {"role": "model", "parts": [{"text": "ok"}]}}]}')]
+    monkeypatch.setattr(A.requests, "post", lambda *a, **k: replies.pop(0))
+    monkeypatch.setattr(A.time, "sleep", lambda s: None)
+    g = A.Gemini(key="test")
+    assert g.run("hi", A.Turn(question="hi")) == "ok"
+    assert not replies

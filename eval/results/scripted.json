@@ -4,7 +4,7 @@
     "model": "none (curated plans)",
     "passed": 7,
     "total": 7,
-    "when": "2026-12-08 22:06"
+    "when": "2026-12-08 23:53"
   },
   "cases": [
     {
@@ -134,7 +134,7 @@
       "unsupported_numbers": [],
       "backend": "scripted",
       "model": "none (curated plans)",
-      "seconds": 0.79
+      "seconds": 0.75
     },
     {
       "id": "C02",
@@ -582,7 +582,7 @@
       "unsupported_numbers": [],
       "backend": "scripted",
       "model": "none (curated plans)",
-      "seconds": 0.03
+      "seconds": 0.02
     },
     {
       "id": "C03",
@@ -1058,7 +1058,7 @@
       "unsupported_numbers": [],
       "backend": "scripted",
       "model": "none (curated plans)",
-      "seconds": 0.03
+      "seconds": 0.02
     },
     {
       "id": "C05",
@@ -1236,7 +1236,7 @@
       "unsupported_numbers": [],
       "backend": "scripted",
       "model": "none (curated plans)",
-      "seconds": 0.02
+      "seconds": 0.01
     },
     {
       "id": "C06",

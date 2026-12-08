@@ -7,6 +7,7 @@ Scores per case: status acceptable, required numbers present, no forbidden
 phrasing, required tool used, and no unverified numbers in the answer.
 """
 import argparse
+import sys
 import json
 import re
 import time
@@ -40,6 +41,8 @@ def score(case, turn) -> dict:
 
 
 def main():
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace')  # Windows consoles default to cp1252
     ap = argparse.ArgumentParser()
     ap.add_argument("--backend", default="gemini")
     ap.add_argument("--only", nargs="*")
@@ -67,7 +70,7 @@ def main():
     model = next((r.get("model") for r in rows if r.get("model")), a.backend)
     passed = sum(r["pass"] for r in rows)
     summary = {"backend": a.backend, "model": model, "passed": passed, "total": len(rows), "when": time.strftime("%Y-%m-%d %H:%M")}
-    (OUT / f"{a.backend}.json").write_text(json.dumps({"summary": summary, "cases": rows}, indent=2, default=str))
+    (OUT / f"{a.backend}.json").write_text(json.dumps({"summary": summary, "cases": rows}, indent=2, default=str), encoding="utf-8")
     by = {}
     for r in rows:
         by.setdefault(r["category"], [0, 0])
@@ -77,7 +80,7 @@ def main():
           "| Category | Passed |", "|---|---|"] + [f"| {k} | {v[0]}/{v[1]} |" for k, v in by.items()]
     md += ["", "## Failures", ""] + [f"- **{r['id']}** {r.get('question', '')}: " + ", ".join(k for k, v in r.get("checks", {}).items() if not v) + (r.get("error") or "")
                                       for r in rows if not r["pass"]] or ["None."]
-    (OUT / f"{a.backend}.md").write_text("\n".join(md) + "\n")
+    (OUT / f"{a.backend}.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print(f"\n{passed}/{len(rows)} passed -> eval/results/{a.backend}.json")
 
 

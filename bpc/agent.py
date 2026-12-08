@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 import os
+import re
 import time
 from dataclasses import dataclass, field
 
@@ -116,20 +118,33 @@ def tool_specs(flavour: str):
     return specs
 
 
+def _clean(x):
+    """JSON has no NaN or Infinity: send them to the model (and to disk) as null."""
+    if isinstance(x, float) and not math.isfinite(x):
+        return None
+    if isinstance(x, dict):
+        return {k: _clean(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_clean(v) for v in x]
+    return x
+
+
 def _compact(res: T.Result) -> dict:
     d = res.model_dump()
     d.pop("dataset", None)
     d["sql"] = d["sql"][:400]
-    return d
+    return _clean(d)
 
 
 # ----------------------------------------------------------------- backends
 class Gemini:
     name = "gemini"
+    _last = 0.0
 
     def __init__(self, model=None, key=None):
         self.model = model or os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
         self.key = key or os.environ.get("GEMINI_API_KEY")
+        self.min_interval = float(os.environ.get("GEMINI_MIN_INTERVAL", "0"))
         if not self.key:
             raise RuntimeError("Set GEMINI_API_KEY (free key from Google AI Studio).")
 
@@ -139,9 +154,7 @@ class Gemini:
         body = {"systemInstruction": {"parts": [{"text": SYSTEM}]}, "tools": [{"functionDeclarations": tool_specs("gemini")}],
                 "generationConfig": {"temperature": 0}}
         for _ in range(MAX_STEPS):
-            r = requests.post(url, headers={"x-goog-api-key": self.key}, json={**body, "contents": contents}, timeout=120)
-            if r.status_code != 200:
-                raise RuntimeError(f"Gemini error {r.status_code}: {r.text[:400]}")
+            r = self._post(url, {**body, "contents": contents})
             cand = r.json()["candidates"][0]["content"]
             contents.append(cand)
             calls = [p["functionCall"] for p in cand.get("parts", []) if "functionCall" in p]
@@ -154,6 +167,23 @@ class Gemini:
                 resp_parts.append({"functionResponse": {"name": c["name"], "response": _compact(res)}})
             contents.append({"role": "user", "parts": resp_parts})
         return "I could not complete this within the step limit."
+
+
+    def _post(self, url, payload, tries=6):
+        """POST with pacing and backoff: the free tier allows only a few requests per minute."""
+        for attempt in range(tries):
+            wait = self.min_interval - (time.time() - Gemini._last)
+            if wait > 0:
+                time.sleep(wait)
+            Gemini._last = time.time()
+            r = requests.post(url, headers={"x-goog-api-key": self.key}, json=payload, timeout=120)
+            if r.status_code == 200:
+                return r
+            if r.status_code in (429, 500, 503) and attempt < tries - 1:
+                m = re.search(r'"retryDelay":\s*"(\d+(?:\.\d+)?)s"', r.text)
+                time.sleep(float(m.group(1)) + 1 if m else min(60, 5 * 2 ** attempt))
+                continue
+            raise RuntimeError(f"Gemini error {r.status_code}: {r.text[:400]}")
 
 
 class Ollama:
