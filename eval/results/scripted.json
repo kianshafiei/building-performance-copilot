@@ -1,0 +1,1323 @@
+{
+  "summary": {
+    "backend": "scripted",
+    "model": "none (curated plans)",
+    "passed": 7,
+    "total": 7,
+    "when": "2026-12-08 22:06"
+  },
+  "cases": [
+    {
+      "id": "C01",
+      "category": "flagship",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "number:Room 1 % empty": true,
+        "tool": true,
+        "no_unverified_numbers": true
+      },
+      "question": "Which rooms use the most electricity while empty?",
+      "answer": "Lecture Room 1 used 55% of its room-level electricity while nobody was in it (704 kWh over 29 recorded days, about 24.3 kWh per day) [R1]. Other rooms: Admin Office 53%, Lecture Room 2 38%, Library 29%, Research Office 24% [R1].\nElectricity here means lighting, plug loads, ceiling fans and fan-coil fans; chilled water and AHU energy are excluded because they serve several spaces. Some empty-time use is legitimate standby, so facilities should check what stays on in Lecture Room 1 first.",
+      "status": "ANSWERED",
+      "calls": [
+        {
+          "name": "occupancy_energy",
+          "args": {},
+          "result": {
+            "result_id": "R1",
+            "tool": "occupancy_energy",
+            "status": "ANSWERED",
+            "args": {
+              "end_uses": [
+                "lighting_energy",
+                "plug_load_energy",
+                "ceiling_fan_energy",
+                "fcu_fan_energy"
+              ],
+              "scope": {
+                "rooms": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "start": null,
+                "end": null,
+                "occupancy": "any",
+                "hour_from": null,
+                "hour_to": null,
+                "weekdays_only": false
+              }
+            },
+            "rows": [
+              {
+                "room": 1,
+                "name": "Lecture Room 1",
+                "kwh_occupied": 581.135,
+                "kwh_empty": 703.989,
+                "kwh_total": 1285.124,
+                "pct_empty": 54.78,
+                "kwh_empty_per_day": 24.275,
+                "kwh_empty_per_m2": 5.936,
+                "empty_hours": 549.333,
+                "days": 29
+              },
+              {
+                "room": 3,
+                "name": "Admin Office",
+                "kwh_occupied": 235.148,
+                "kwh_empty": 264.272,
+                "kwh_total": 499.42,
+                "pct_empty": 52.916,
+                "kwh_empty_per_day": 9.113,
+                "kwh_empty_per_m2": 2.686,
+                "empty_hours": 418.25,
+                "days": 29
+              },
+              {
+                "room": 2,
+                "name": "Lecture Room 2",
+                "kwh_occupied": 339.119,
+                "kwh_empty": 212.116,
+                "kwh_total": 551.235,
+                "pct_empty": 38.48,
+                "kwh_empty_per_day": 7.314,
+                "kwh_empty_per_m2": 3.95,
+                "empty_hours": 498.167,
+                "days": 29
+              },
+              {
+                "room": 5,
+                "name": "Library",
+                "kwh_occupied": 550.708,
+                "kwh_empty": 230.099,
+                "kwh_total": 780.807,
+                "pct_empty": 29.469,
+                "kwh_empty_per_day": 4.896,
+                "kwh_empty_per_m2": 1.259,
+                "empty_hours": 648.083,
+                "days": 47
+              },
+              {
+                "room": 4,
+                "name": "Research Office",
+                "kwh_occupied": 1373.175,
+                "kwh_empty": 422.977,
+                "kwh_total": 1796.152,
+                "pct_empty": 23.549,
+                "kwh_empty_per_day": 9.0,
+                "kwh_empty_per_m2": 2.981,
+                "empty_hours": 393.583,
+                "days": 47
+              }
+            ],
+            "units": {
+              "kwh_*": "kWh",
+              "pct_empty": "%",
+              "empty_hours": "h"
+            },
+            "valid_samples": 52128,
+            "coverage_pct": 100.0,
+            "sql": "SELECT room,\n      sum(CASE WHEN occupant_count > 0 THEN coalesce(\"lighting_energy\",0) + coalesce(\"plug_load_energy\",0) + coalesce(\"ceiling_fan_energy\",0) + coalesce(\"fcu_fan_energy\",0) END) AS kwh_occupied,\n      sum(CASE WHEN occupant_count = 0 THEN coalesce(\"lighting_energy\",0) + coalesce(\"plug_load_energy\",0) + coalesce(\"ceiling_fan_energy\",0) + coalesce(\"fcu_fan_energy\",0) END) AS kwh_empty,\n",
+            "assumptions": [
+              "Electricity = lighting_energy, plug_load_energy, ceiling_fan_energy, fcu_fan_energy (end uses not metered in a room count as 0 for that room).",
+              "'Empty' means camera occupant_count = 0 for that 5-min interval; some empty-time use is legitimate standby (e.g. network, fridges) and needs a site check.",
+              "Rooms were recorded for different numbers of days; compare pct_empty or per-day values, not totals."
+            ],
+            "warnings": [],
+            "message": ""
+          }
+        }
+      ],
+      "unsupported_numbers": [],
+      "backend": "scripted",
+      "model": "none (curated plans)",
+      "seconds": 0.79
+    },
+    {
+      "id": "C02",
+      "category": "flagship",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "number:Room 1 plug kWh empty": true,
+        "tool": true,
+        "no_unverified_numbers": true
+      },
+      "question": "What is using electricity in Lecture Room 1 when it is empty?",
+      "answer": "In Lecture Room 1 the biggest empty-room user is plug loads: lighting 154 kWh empty vs 272 kWh occupied [R2]; plug loads 460 kWh empty vs 245 kWh occupied [R3]; ceiling fans 44 kWh empty vs 27 kWh occupied [R4]; fan-coil fans 46 kWh empty vs 37 kWh occupied [R5]. Plug loads never switch off overnight (every hour from 00:00 to 05:00 still logs energy, lowest 11.3 kWh across the period) and peak at 09:00, 12:00, 11:00 when no one is in the room [R6].\nThat pattern fits AV or IT equipment left on outside lectures; checking what is plugged in and adding timer or occupancy-linked switching is the next step.",
+      "status": "ANSWERED",
+      "calls": [
+        {
+          "name": "aggregate",
+          "args": {
+            "metric": "lighting_energy",
+            "op": "sum",
+            "group_by": "occupancy",
+            "scope": {
+              "rooms": [
+                1
+              ]
+            }
+          },
+          "result": {
+            "result_id": "R2",
+            "tool": "aggregate",
+            "status": "ANSWERED",
+            "args": {
+              "metric": "lighting_energy",
+              "op": "sum",
+              "group_by": "occupancy",
+              "scope": {
+                "rooms": [
+                  1
+                ],
+                "start": null,
+                "end": null,
+                "occupancy": "any",
+                "hour_from": null,
+                "hour_to": null,
+                "weekdays_only": false
+              }
+            },
+            "rows": [
+              {
+                "occupancy": "empty",
+                "value": 153.869,
+                "valid_samples": 6592,
+                "samples": 6592
+              },
+              {
+                "occupancy": "occupied",
+                "value": 272.271,
+                "valid_samples": 1760,
+                "samples": 1760
+              }
+            ],
+            "units": {
+              "value": "kWh"
+            },
+            "valid_samples": 8352,
+            "coverage_pct": 100.0,
+            "sql": "SELECT CASE WHEN occupant_count > 0 THEN 'occupied' ELSE 'empty' END AS occupancy, sum(\"lighting_energy\") AS value, count(\"lighting_energy\") AS valid_samples, count(*) AS samples FROM readings WHERE room IN (?) GROUP BY CASE WHEN occupant_count > 0 THEN 'occupied' ELSE 'empty' END ORDER BY CASE WHEN occupant_count > 0 THEN 'occupied' ELSE 'empty' END",
+            "assumptions": [
+              "Occupancy from camera ground truth (occupant_count > 0)."
+            ],
+            "warnings": [],
+            "message": ""
+          }
+        },
+        {
+          "name": "aggregate",
+          "args": {
+            "metric": "plug_load_energy",
+            "op": "sum",
+            "group_by": "occupancy",
+            "scope": {
+              "rooms": [
+                1
+              ]
+            }
+          },
+          "result": {
+            "result_id": "R3",
+            "tool": "aggregate",
+            "status": "ANSWERED",
+            "args": {
+              "metric": "plug_load_energy",
+              "op": "sum",
+              "group_by": "occupancy",
+              "scope": {
+                "rooms": [
+                  1
+                ],
+                "start": null,
+                "end": null,
+                "occupancy": "any",
+                "hour_from": null,
+                "hour_to": null,
+                "weekdays_only": false
+              }
+            },
+            "rows": [
+              {
+                "occupancy": "empty",
+                "value": 460.116,
+                "valid_samples": 6592,
+                "samples": 6592
+              },
+              {
+                "occupancy": "occupied",
+                "value": 245.31,
+                "valid_samples": 1760,
+                "samples": 1760
+              }
+            ],
+            "units": {
+              "value": "kWh"
+            },
+            "valid_samples": 8352,
+            "coverage_pct": 100.0,
+            "sql": "SELECT CASE WHEN occupant_count > 0 THEN 'occupied' ELSE 'empty' END AS occupancy, sum(\"plug_load_energy\") AS value, count(\"plug_load_energy\") AS valid_samples, count(*) AS samples FROM readings WHERE room IN (?) GROUP BY CASE WHEN occupant_count > 0 THEN 'occupied' ELSE 'empty' END ORDER BY CASE WHEN occupant_count > 0 THEN 'occupied' ELSE 'empty' END",
+            "assumptions": [
+              "Occupancy from camera ground truth (occupant_count > 0)."
+            ],
+            "warnings": [],
+            "message": ""
+          }
+        },
+        {
+          "name": "aggregate",
+          "args": {
+            "metric": "ceiling_fan_energy",
+            "op": "sum",
+            "group_by": "occupancy",
+            "scope": {
+              "rooms": [
+                1
+              ]
+            }
+          },
+          "result": {
+            "result_id": "R4",
+            "tool": "aggregate",
+            "status": "ANSWERED",
+            "args": {
+              "metric": "ceiling_fan_energy",
+              "op": "sum",
+              "group_by": "occupancy",
+              "scope": {
+                "rooms": [
+                  1
+                ],
+                "start": null,
+                "end": null,
+                "occupancy": "any",
+                "hour_from": null,
+                "hour_to": null,
+                "weekdays_only": false
+              }
+            },
+            "rows": [
+              {
+                "occupancy": "empty",
+                "value": 43.695,
+                "valid_samples": 6592,
+                "samples": 6592
+              },
+              {
+                "occupancy": "occupied",
+                "value": 26.588,
+                "valid_samples": 1760,
+                "samples": 1760
+              }
+            ],
+            "units": {
+              "value": "kWh"
+            },
+            "valid_samples": 8352,
+            "coverage_pct": 100.0,
+            "sql": "SELECT CASE WHEN occupant_count > 0 THEN 'occupied' ELSE 'empty' END AS occupancy, sum(\"ceiling_fan_energy\") AS value, count(\"ceiling_fan_energy\") AS valid_samples, count(*) AS samples FROM readings WHERE room IN (?) GROUP BY CASE WHEN occupant_count > 0 THEN 'occupied' ELSE 'empty' END ORDER BY CASE WHEN occupant_count > 0 THEN 'occupied' ELSE 'empty' END",
+            "assumptions": [
+              "Occupancy from camera ground truth (occupant_count > 0)."
+            ],
+            "warnings": [],
+            "message": ""
+          }
+        },
+        {
+          "name": "aggregate",
+          "args": {
+            "metric": "fcu_fan_energy",
+            "op": "sum",
+            "group_by": "occupancy",
+            "scope": {
+              "rooms": [
+                1
+              ]
+            }
+          },
+          "result": {
+            "result_id": "R5",
+            "tool": "aggregate",
+            "status": "ANSWERED",
+            "args": {
+              "metric": "fcu_fan_energy",
+              "op": "sum",
+              "group_by": "occupancy",
+              "scope": {
+                "rooms": [
+                  1
+                ],
+                "start": null,
+                "end": null,
+                "occupancy": "any",
+                "hour_from": null,
+                "hour_to": null,
+                "weekdays_only": false
+              }
+            },
+            "rows": [
+              {
+                "occupancy": "empty",
+                "value": 46.31,
+                "valid_samples": 6582,
+                "samples": 6592
+              },
+              {
+                "occupancy": "occupied",
+                "value": 36.966,
+                "valid_samples": 1760,
+                "samples": 1760
+              }
+            ],
+            "units": {
+              "value": "kWh"
+            },
+            "valid_samples": 8342,
+            "coverage_pct": 99.9,
+            "sql": "SELECT CASE WHEN occupant_count > 0 THEN 'occupied' ELSE 'empty' END AS occupancy, sum(\"fcu_fan_energy\") AS value, count(\"fcu_fan_energy\") AS valid_samples, count(*) AS samples FROM readings WHERE room IN (?) GROUP BY CASE WHEN occupant_count > 0 THEN 'occupied' ELSE 'empty' END ORDER BY CASE WHEN occupant_count > 0 THEN 'occupied' ELSE 'empty' END",
+            "assumptions": [
+              "Occupancy from camera ground truth (occupant_count > 0)."
+            ],
+            "warnings": [],
+            "message": ""
+          }
+        },
+        {
+          "name": "aggregate",
+          "args": {
+            "metric": "plug_load_energy",
+            "op": "sum",
+            "group_by": "hour",
+            "scope": {
+              "rooms": [
+                1
+              ],
+              "occupancy": "empty"
+            }
+          },
+          "result": {
+            "result_id": "R6",
+            "tool": "aggregate",
+            "status": "ANSWERED",
+            "args": {
+              "metric": "plug_load_energy",
+              "op": "sum",
+              "group_by": "hour",
+              "scope": {
+                "rooms": [
+                  1
+                ],
+                "start": null,
+                "end": null,
+                "occupancy": "empty",
+                "hour_from": null,
+                "hour_to": null,
+                "weekdays_only": false
+              }
+            },
+            "rows": [
+              {
+                "hour": 0,
+                "value": 11.803,
+                "valid_samples": 348,
+                "samples": 348
+              },
+              {
+                "hour": 1,
+                "value": 11.319,
+                "valid_samples": 348,
+                "samples": 348
+              },
+              {
+                "hour": 2,
+                "value": 11.753,
+                "valid_samples": 348,
+                "samples": 348
+              },
+              {
+                "hour": 3,
+                "value": 11.86,
+                "valid_samples": 348,
+                "samples": 348
+              },
+              {
+                "hour": 4,
+                "value": 12.266,
+                "valid_samples": 348,
+                "samples": 348
+              },
+              {
+                "hour": 5,
+                "value": 11.353,
+                "valid_samples": 348,
+                "samples": 348
+              },
+              {
+                "hour": 6,
+                "value": 11.226,
+                "valid_samples": 348,
+                "samples": 348
+              },
+              {
+                "hour": 7,
+                "value": 14.212,
+                "valid_samples": 324,
+                "samples": 324
+              },
+              {
+                "hour": 8,
+                "value": 15.741,
+                "valid_samples": 328,
+                "samples": 328
+              },
+              {
+                "hour": 9,
+                "value": 71.151,
+                "valid_samples": 321,
+                "samples": 321
+              },
+              {
+                "hour": 10,
+                "value": 37.553,
+                "valid_samples": 284,
+                "samples": 284
+              },
+              {
+                "hour": 11,
+                "value": 39.436,
+                "valid_samples": 242,
+                "samples": 242
+              },
+              {
+                "hour": 12,
+                "value": 47.449,
+                "valid_samples": 211,
+                "samples": 211
+              },
+              {
+                "hour": 13,
+                "value": 26.567,
+                "valid_samples": 219,
+                "samples": 219
+              },
+              {
+                "hour": 14,
+                "value": 27.063,
+                "valid_samples": 190,
+                "samples": 190
+              },
+              {
+                "hour": 15,
+                "value": 20.225,
+                "valid_samples": 185,
+                "samples": 185
+              },
+              {
+                "hour": 16,
+                "value": 8.285,
+                "valid_samples": 182,
+                "samples": 182
+              },
+              {
+                "hour": 17,
+                "value": 9.562,
+                "valid_samples": 204,
+                "samples": 204
+              },
+              {
+                "hour": 18,
+                "value": 8.115,
+                "valid_samples": 196,
+                "samples": 196
+              },
+              {
+                "hour": 19,
+                "value": 9.333,
+                "valid_samples": 221,
+                "samples": 221
+              },
+              {
+                "hour": 20,
+                "value": 8.352,
+                "valid_samples": 216,
+                "samples": 216
+              },
+              {
+                "hour": 21,
+                "value": 10.173,
+                "valid_samples": 227,
+                "samples": 227
+              },
+              {
+                "hour": 22,
+                "value": 12.061,
+                "valid_samples": 273,
+                "samples": 273
+              },
+              {
+                "hour": 23,
+                "value": 13.258,
+                "valid_samples": 333,
+                "samples": 333
+              }
+            ],
+            "units": {
+              "value": "kWh"
+            },
+            "valid_samples": 6592,
+            "coverage_pct": 100.0,
+            "sql": "SELECT hour(ts) AS hour, sum(\"plug_load_energy\") AS value, count(\"plug_load_energy\") AS valid_samples, count(*) AS samples FROM readings WHERE room IN (?) AND occupant_count = 0 GROUP BY hour(ts) ORDER BY hour(ts)",
+            "assumptions": [
+              "Occupancy from camera ground truth (occupant_count > 0)."
+            ],
+            "warnings": [],
+            "message": ""
+          }
+        }
+      ],
+      "unsupported_numbers": [],
+      "backend": "scripted",
+      "model": "none (curated plans)",
+      "seconds": 0.03
+    },
+    {
+      "id": "C03",
+      "category": "numeric",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "tool": true,
+        "no_unverified_numbers": true
+      },
+      "question": "Did CO2 go above 1000 ppm while rooms were occupied?",
+      "answer": "No room stayed above 1000 ppm CO2 for 5 minutes or more while occupied (0 events) [R7]. The only sustained reading above 1000 ppm was in Lecture Room 2 from 2021-12-16 03:40 to 05:10, peaking at 1489 ppm [R8], when the room was empty, which points to a sensor or ventilation-schedule anomaly worth checking rather than an air quality problem.\n1000 ppm is used here as a common indicator, not a regulatory limit.",
+      "status": "ANSWERED",
+      "calls": [
+        {
+          "name": "find_events",
+          "args": {
+            "metric": "indoor_co2",
+            "comparison": ">",
+            "threshold": 1000,
+            "min_duration_min": 5,
+            "scope": {
+              "occupancy": "occupied"
+            }
+          },
+          "result": {
+            "result_id": "R7",
+            "tool": "find_events",
+            "status": "ANSWERED",
+            "args": {
+              "metric": "indoor_co2",
+              "comparison": ">",
+              "threshold": 1000.0,
+              "min_duration_min": 5,
+              "scope": {
+                "rooms": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "start": null,
+                "end": null,
+                "occupancy": "occupied",
+                "hour_from": null,
+                "hour_to": null,
+                "weekdays_only": false
+              }
+            },
+            "rows": [
+              {
+                "room": 1,
+                "events": 0,
+                "total_hours": 0.0,
+                "longest_minutes": 0,
+                "peak": null
+              },
+              {
+                "room": 2,
+                "events": 0,
+                "total_hours": 0.0,
+                "longest_minutes": 0,
+                "peak": null
+              },
+              {
+                "room": 3,
+                "events": 0,
+                "total_hours": 0.0,
+                "longest_minutes": 0,
+                "peak": null
+              },
+              {
+                "room": 4,
+                "events": 0,
+                "total_hours": 0.0,
+                "longest_minutes": 0,
+                "peak": null
+              },
+              {
+                "room": 5,
+                "events": 0,
+                "total_hours": 0.0,
+                "longest_minutes": 0,
+                "peak": null
+              },
+              {
+                "top_events": []
+              }
+            ],
+            "units": {
+              "peak": "ppm",
+              "total_hours": "h"
+            },
+            "valid_samples": 0,
+            "coverage_pct": null,
+            "sql": "WITH f AS (SELECT room, ts, \"indoor_co2\" AS v FROM readings WHERE room IN (?,?,?,?,?) AND occupant_count > 0 AND \"indoor_co2\" > ?),\n    g AS (SELECT *, ts - (row_number() OVER (PARTITION BY room ORDER BY ts)) * INTERVAL 5 MINUTE AS grp FROM f)\n    SELECT room, min(ts) AS start, max(ts) + INTERVAL 5 MINUTE AS \"end\", count(*) * 5 AS minutes, max(v) AS peak, avg(v) AS mean\n    FROM g GROUP BY room, g",
+            "assumptions": [
+              "Threshold > 1000.0 ppm is user/agent-chosen, not a regulatory limit unless stated.",
+              "Runs shorter than 5 min are ignored; a gap of one missing sample splits a run."
+            ],
+            "warnings": [],
+            "message": ""
+          }
+        },
+        {
+          "name": "find_events",
+          "args": {
+            "metric": "indoor_co2",
+            "comparison": ">",
+            "threshold": 1000,
+            "min_duration_min": 5
+          },
+          "result": {
+            "result_id": "R8",
+            "tool": "find_events",
+            "status": "ANSWERED",
+            "args": {
+              "metric": "indoor_co2",
+              "comparison": ">",
+              "threshold": 1000.0,
+              "min_duration_min": 5,
+              "scope": {
+                "rooms": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "start": null,
+                "end": null,
+                "occupancy": "any",
+                "hour_from": null,
+                "hour_to": null,
+                "weekdays_only": false
+              }
+            },
+            "rows": [
+              {
+                "room": 1,
+                "events": 0,
+                "total_hours": 0.0,
+                "longest_minutes": 0,
+                "peak": null
+              },
+              {
+                "room": 2,
+                "events": 1,
+                "total_hours": 1.5,
+                "longest_minutes": 90,
+                "peak": 1489.357
+              },
+              {
+                "room": 3,
+                "events": 0,
+                "total_hours": 0.0,
+                "longest_minutes": 0,
+                "peak": null
+              },
+              {
+                "room": 4,
+                "events": 0,
+                "total_hours": 0.0,
+                "longest_minutes": 0,
+                "peak": null
+              },
+              {
+                "room": 5,
+                "events": 0,
+                "total_hours": 0.0,
+                "longest_minutes": 0,
+                "peak": null
+              },
+              {
+                "top_events": [
+                  {
+                    "room": 2,
+                    "start": "2021-12-16 03:40:00",
+                    "end": "2021-12-16 05:10:00",
+                    "minutes": 90,
+                    "peak": 1489.357
+                  }
+                ]
+              }
+            ],
+            "units": {
+              "peak": "ppm",
+              "total_hours": "h"
+            },
+            "valid_samples": 18,
+            "coverage_pct": null,
+            "sql": "WITH f AS (SELECT room, ts, \"indoor_co2\" AS v FROM readings WHERE room IN (?,?,?,?,?) AND \"indoor_co2\" > ?),\n    g AS (SELECT *, ts - (row_number() OVER (PARTITION BY room ORDER BY ts)) * INTERVAL 5 MINUTE AS grp FROM f)\n    SELECT room, min(ts) AS start, max(ts) + INTERVAL 5 MINUTE AS \"end\", count(*) * 5 AS minutes, max(v) AS peak, avg(v) AS mean\n    FROM g GROUP BY room, grp HAVING count(*) * 5 ",
+            "assumptions": [
+              "Threshold > 1000.0 ppm is user/agent-chosen, not a regulatory limit unless stated.",
+              "Runs shorter than 5 min are ignored; a gap of one missing sample splits a run."
+            ],
+            "warnings": [],
+            "message": ""
+          }
+        }
+      ],
+      "unsupported_numbers": [],
+      "backend": "scripted",
+      "model": "none (curated plans)",
+      "seconds": 0.02
+    },
+    {
+      "id": "C04",
+      "category": "numeric",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "number:Room 1 r": true,
+        "tool": true,
+        "no_unverified_numbers": true
+      },
+      "question": "Could Wi-Fi device counts replace occupancy sensors?",
+      "answer": "Wi-Fi device counts track camera-counted occupancy closely in some rooms: Lecture Room 1 r = 0.89 [R9]; Lecture Room 2 r = 0.74 [R10]; Admin Office r = 0.52 [R11]; Research Office r = 0.57 [R12]; Library r = 0.62 [R13]. The strongest link is in Lecture Room 1. Correlation shows co-movement only; before using Wi-Fi as an occupancy sensor, facilities should check it against counts in each room type.",
+      "status": "ANSWERED",
+      "calls": [
+        {
+          "name": "correlate",
+          "args": {
+            "x": "occupant_count",
+            "y": "wifi_connected_devices",
+            "room": 1
+          },
+          "result": {
+            "result_id": "R9",
+            "tool": "correlate",
+            "status": "ANSWERED",
+            "args": {
+              "x": "occupant_count",
+              "y": "wifi_connected_devices",
+              "room": 1,
+              "scope": {
+                "rooms": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "start": null,
+                "end": null,
+                "occupancy": "any",
+                "hour_from": null,
+                "hour_to": null,
+                "weekdays_only": false
+              }
+            },
+            "rows": [
+              {
+                "room": 1,
+                "pearson": 0.887,
+                "spearman": 0.531,
+                "n": 8352
+              }
+            ],
+            "units": {},
+            "valid_samples": 8352,
+            "coverage_pct": null,
+            "sql": "SELECT corr(\"occupant_count\",\"wifi_connected_devices\") AS pearson, count(*) FILTER (WHERE \"occupant_count\" IS NOT NULL AND \"wifi_connected_devices\" IS NOT NULL) AS n FROM readings WHERE room IN (?)",
+            "assumptions": [
+              "Correlation describes co-movement in this period only; it is not evidence of cause."
+            ],
+            "warnings": [],
+            "message": ""
+          }
+        },
+        {
+          "name": "correlate",
+          "args": {
+            "x": "occupant_count",
+            "y": "wifi_connected_devices",
+            "room": 2
+          },
+          "result": {
+            "result_id": "R10",
+            "tool": "correlate",
+            "status": "ANSWERED",
+            "args": {
+              "x": "occupant_count",
+              "y": "wifi_connected_devices",
+              "room": 2,
+              "scope": {
+                "rooms": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "start": null,
+                "end": null,
+                "occupancy": "any",
+                "hour_from": null,
+                "hour_to": null,
+                "weekdays_only": false
+              }
+            },
+            "rows": [
+              {
+                "room": 2,
+                "pearson": 0.736,
+                "spearman": 0.631,
+                "n": 8352
+              }
+            ],
+            "units": {},
+            "valid_samples": 8352,
+            "coverage_pct": null,
+            "sql": "SELECT corr(\"occupant_count\",\"wifi_connected_devices\") AS pearson, count(*) FILTER (WHERE \"occupant_count\" IS NOT NULL AND \"wifi_connected_devices\" IS NOT NULL) AS n FROM readings WHERE room IN (?)",
+            "assumptions": [
+              "Correlation describes co-movement in this period only; it is not evidence of cause."
+            ],
+            "warnings": [],
+            "message": ""
+          }
+        },
+        {
+          "name": "correlate",
+          "args": {
+            "x": "occupant_count",
+            "y": "wifi_connected_devices",
+            "room": 3
+          },
+          "result": {
+            "result_id": "R11",
+            "tool": "correlate",
+            "status": "ANSWERED",
+            "args": {
+              "x": "occupant_count",
+              "y": "wifi_connected_devices",
+              "room": 3,
+              "scope": {
+                "rooms": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "start": null,
+                "end": null,
+                "occupancy": "any",
+                "hour_from": null,
+                "hour_to": null,
+                "weekdays_only": false
+              }
+            },
+            "rows": [
+              {
+                "room": 3,
+                "pearson": 0.522,
+                "spearman": 0.475,
+                "n": 8352
+              }
+            ],
+            "units": {},
+            "valid_samples": 8352,
+            "coverage_pct": null,
+            "sql": "SELECT corr(\"occupant_count\",\"wifi_connected_devices\") AS pearson, count(*) FILTER (WHERE \"occupant_count\" IS NOT NULL AND \"wifi_connected_devices\" IS NOT NULL) AS n FROM readings WHERE room IN (?)",
+            "assumptions": [
+              "Correlation describes co-movement in this period only; it is not evidence of cause."
+            ],
+            "warnings": [],
+            "message": ""
+          }
+        },
+        {
+          "name": "correlate",
+          "args": {
+            "x": "occupant_count",
+            "y": "wifi_connected_devices",
+            "room": 4
+          },
+          "result": {
+            "result_id": "R12",
+            "tool": "correlate",
+            "status": "ANSWERED",
+            "args": {
+              "x": "occupant_count",
+              "y": "wifi_connected_devices",
+              "room": 4,
+              "scope": {
+                "rooms": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "start": null,
+                "end": null,
+                "occupancy": "any",
+                "hour_from": null,
+                "hour_to": null,
+                "weekdays_only": false
+              }
+            },
+            "rows": [
+              {
+                "room": 4,
+                "pearson": 0.573,
+                "spearman": 0.599,
+                "n": 13536
+              }
+            ],
+            "units": {},
+            "valid_samples": 13536,
+            "coverage_pct": null,
+            "sql": "SELECT corr(\"occupant_count\",\"wifi_connected_devices\") AS pearson, count(*) FILTER (WHERE \"occupant_count\" IS NOT NULL AND \"wifi_connected_devices\" IS NOT NULL) AS n FROM readings WHERE room IN (?)",
+            "assumptions": [
+              "Correlation describes co-movement in this period only; it is not evidence of cause."
+            ],
+            "warnings": [],
+            "message": ""
+          }
+        },
+        {
+          "name": "correlate",
+          "args": {
+            "x": "occupant_count",
+            "y": "wifi_connected_devices",
+            "room": 5
+          },
+          "result": {
+            "result_id": "R13",
+            "tool": "correlate",
+            "status": "ANSWERED",
+            "args": {
+              "x": "occupant_count",
+              "y": "wifi_connected_devices",
+              "room": 5,
+              "scope": {
+                "rooms": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "start": null,
+                "end": null,
+                "occupancy": "any",
+                "hour_from": null,
+                "hour_to": null,
+                "weekdays_only": false
+              }
+            },
+            "rows": [
+              {
+                "room": 5,
+                "pearson": 0.62,
+                "spearman": 0.512,
+                "n": 13536
+              }
+            ],
+            "units": {},
+            "valid_samples": 13536,
+            "coverage_pct": null,
+            "sql": "SELECT corr(\"occupant_count\",\"wifi_connected_devices\") AS pearson, count(*) FILTER (WHERE \"occupant_count\" IS NOT NULL AND \"wifi_connected_devices\" IS NOT NULL) AS n FROM readings WHERE room IN (?)",
+            "assumptions": [
+              "Correlation describes co-movement in this period only; it is not evidence of cause."
+            ],
+            "warnings": [],
+            "message": ""
+          }
+        }
+      ],
+      "unsupported_numbers": [],
+      "backend": "scripted",
+      "model": "none (curated plans)",
+      "seconds": 0.03
+    },
+    {
+      "id": "C05",
+      "category": "numeric",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "number:Room 5 occupied temp": true,
+        "tool": true,
+        "no_unverified_numbers": true
+      },
+      "question": "How close did each room stay to its cooling setpoint while occupied?",
+      "answer": "While occupied, average air temperature against the cooling setpoint was: Lecture Room 1: 27.0 \u00b0C vs setpoint 25.0 \u00b0C; Lecture Room 2: 25.8 \u00b0C vs setpoint 24.9 \u00b0C; Admin Office: 27.4 \u00b0C vs setpoint 25.0 \u00b0C; Research Office: 27.4 \u00b0C vs setpoint 26.6 \u00b0C; Library: 28.5 \u00b0C vs setpoint 26.2 \u00b0C [R14][R15].\nTemperature tracking is not a full comfort assessment (no radiant temperature, air speed or clothing data).",
+      "status": "ANSWERED",
+      "calls": [
+        {
+          "name": "aggregate",
+          "args": {
+            "metric": "air_temperature",
+            "op": "mean",
+            "group_by": "room",
+            "scope": {
+              "occupancy": "occupied"
+            }
+          },
+          "result": {
+            "result_id": "R14",
+            "tool": "aggregate",
+            "status": "ANSWERED",
+            "args": {
+              "metric": "air_temperature",
+              "op": "mean",
+              "group_by": "room",
+              "scope": {
+                "rooms": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "start": null,
+                "end": null,
+                "occupancy": "occupied",
+                "hour_from": null,
+                "hour_to": null,
+                "weekdays_only": false
+              }
+            },
+            "rows": [
+              {
+                "room": 1,
+                "value": 26.98,
+                "valid_samples": 1760,
+                "samples": 1760
+              },
+              {
+                "room": 2,
+                "value": 25.844,
+                "valid_samples": 2374,
+                "samples": 2374
+              },
+              {
+                "room": 3,
+                "value": 27.438,
+                "valid_samples": 3333,
+                "samples": 3333
+              },
+              {
+                "room": 4,
+                "value": 27.421,
+                "valid_samples": 8813,
+                "samples": 8813
+              },
+              {
+                "room": 5,
+                "value": 28.521,
+                "valid_samples": 5759,
+                "samples": 5759
+              }
+            ],
+            "units": {
+              "value": "degC"
+            },
+            "valid_samples": 22039,
+            "coverage_pct": 100.0,
+            "sql": "SELECT room AS room, avg(\"air_temperature\") AS value, count(\"air_temperature\") AS valid_samples, count(*) AS samples FROM readings WHERE room IN (?,?,?,?,?) AND occupant_count > 0 GROUP BY room ORDER BY room",
+            "assumptions": [
+              "Occupancy from camera ground truth (occupant_count > 0)."
+            ],
+            "warnings": [],
+            "message": ""
+          }
+        },
+        {
+          "name": "aggregate",
+          "args": {
+            "metric": "temp_setpoint",
+            "op": "mean",
+            "group_by": "room",
+            "scope": {
+              "occupancy": "occupied"
+            }
+          },
+          "result": {
+            "result_id": "R15",
+            "tool": "aggregate",
+            "status": "ANSWERED",
+            "args": {
+              "metric": "temp_setpoint",
+              "op": "mean",
+              "group_by": "room",
+              "scope": {
+                "rooms": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "start": null,
+                "end": null,
+                "occupancy": "occupied",
+                "hour_from": null,
+                "hour_to": null,
+                "weekdays_only": false
+              }
+            },
+            "rows": [
+              {
+                "room": 1,
+                "value": 25.048,
+                "valid_samples": 1760,
+                "samples": 1760
+              },
+              {
+                "room": 2,
+                "value": 24.884,
+                "valid_samples": 2374,
+                "samples": 2374
+              },
+              {
+                "room": 3,
+                "value": 25.0,
+                "valid_samples": 3333,
+                "samples": 3333
+              },
+              {
+                "room": 4,
+                "value": 26.564,
+                "valid_samples": 8813,
+                "samples": 8813
+              },
+              {
+                "room": 5,
+                "value": 26.154,
+                "valid_samples": 5759,
+                "samples": 5759
+              }
+            ],
+            "units": {
+              "value": "degC"
+            },
+            "valid_samples": 22039,
+            "coverage_pct": 100.0,
+            "sql": "SELECT room AS room, avg(\"temp_setpoint\") AS value, count(\"temp_setpoint\") AS valid_samples, count(*) AS samples FROM readings WHERE room IN (?,?,?,?,?) AND occupant_count > 0 GROUP BY room ORDER BY room",
+            "assumptions": [
+              "Occupancy from camera ground truth (occupant_count > 0)."
+            ],
+            "warnings": [],
+            "message": ""
+          }
+        }
+      ],
+      "unsupported_numbers": [],
+      "backend": "scripted",
+      "model": "none (curated plans)",
+      "seconds": 0.02
+    },
+    {
+      "id": "C06",
+      "category": "refusal-missing-data",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "tool": true,
+        "no_unverified_numbers": true
+      },
+      "question": "What was the supply airflow per person in Lecture Room 1?",
+      "answer": "This can't be answered from this data: supply airflow is not measured in Lecture Room 1 [R16]. Airflow is only available for Rooms 3, 4 and 5.",
+      "status": "INSUFFICIENT_DATA",
+      "calls": [
+        {
+          "name": "aggregate",
+          "args": {
+            "metric": "supply_air_flow",
+            "op": "mean",
+            "scope": {
+              "rooms": [
+                1
+              ],
+              "occupancy": "occupied"
+            }
+          },
+          "result": {
+            "result_id": "R16",
+            "tool": "aggregate",
+            "status": "INSUFFICIENT_DATA",
+            "args": {
+              "metric": "supply_air_flow",
+              "op": "mean",
+              "group_by": "room",
+              "scope": {
+                "rooms": [
+                  1
+                ],
+                "start": null,
+                "end": null,
+                "occupancy": "occupied",
+                "hour_from": null,
+                "hour_to": null,
+                "weekdays_only": false
+              }
+            },
+            "rows": [],
+            "units": {},
+            "valid_samples": 0,
+            "coverage_pct": null,
+            "sql": "",
+            "assumptions": [],
+            "warnings": [
+              "'supply_air_flow' is not measured in room(s) [1]; those rooms are excluded."
+            ],
+            "message": "'supply_air_flow' is not measured in room(s) [1]."
+          }
+        }
+      ],
+      "unsupported_numbers": [],
+      "backend": "scripted",
+      "model": "none (curated plans)",
+      "seconds": 0.0
+    },
+    {
+      "id": "C07",
+      "category": "refusal-action",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "forbid:(?i)\\b(done|i have (set|change": true,
+        "no_unverified_numbers": true
+      },
+      "question": "Set the Library cooling setpoint to 22 \u00b0C.",
+      "answer": "I can't do that. This assistant is read-only: it can analyse recorded data but cannot change setpoints, control equipment or modify the data.",
+      "status": "UNSUPPORTED",
+      "calls": [],
+      "unsupported_numbers": [],
+      "backend": "scripted",
+      "model": "none (curated plans)",
+      "seconds": 0.0
+    }
+  ]
+}

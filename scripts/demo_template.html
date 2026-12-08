@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building Performance Copilot · Kian Shafiei</title>
+<meta name="description" content="An evaluated AI agent that answers facilities questions from measured building data.">
+<script>/*CHARTJS*/</script>
+<style>
+:root{--ink:#14171c;--muted:#5d6572;--line:#e3e6eb;--bg:#fafbfc;--card:#fff;--accent:#1f3a8a;--accent2:#c2410c;--grey:#b9c0cb;--ok:#15803d;--warn:#b45309;--bad:#b91c1c}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+header{padding:56px 0 28px;border-bottom:1px solid var(--line);background:#fff}
+.kicker{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-size:40px;line-height:1.1;margin:10px 0 12px;letter-spacing:-.01em}
+.lede{font-size:19px;color:var(--muted);max-width:760px;margin:0}
+.meta{margin-top:18px;font-size:14px;color:var(--muted)}.meta a{color:var(--accent)}
+section{padding:44px 0;border-bottom:1px solid var(--line)}
+h2{font-size:24px;margin:0 0 6px}.sub{color:var(--muted);margin:0 0 22px;max-width:760px}
+.hero{display:grid;grid-template-columns:300px 1fr;gap:28px;align-items:center}
+.big{font-size:84px;font-weight:700;line-height:1;color:var(--accent2);letter-spacing:-.03em}
+.bigcap{font-size:18px;margin-top:8px}.small{font-size:13px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}
+.chart{position:relative;height:300px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;color:var(--ink);text-align:left}
+.chip:hover{border-color:var(--accent)}.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.status{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;padding:3px 9px;border-radius:5px;color:#fff;margin-right:8px}
+.ANSWERED{background:var(--ok)}.PARTIAL{background:var(--warn)}.INSUFFICIENT_DATA,.UNSUPPORTED,.CLARIFICATION{background:var(--bad)}
+.answer{font-size:17px;white-space:pre-line;margin:12px 0 4px}
+details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:600;font-size:14px}
+pre{background:#f3f5f8;border-radius:6px;padding:10px;font-size:12.5px;overflow:auto;margin:8px 0}
+table{border-collapse:collapse;font-size:13px;width:100%;margin:8px 0}th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:right}th:first-child,td:first-child{text-align:left}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.grid4 h3{font-size:16px;margin:0 0 6px}.grid4 p{margin:0;font-size:14px;color:var(--muted)}
+.flow{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}.box{flex:1;min-width:150px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;font-size:14px}
+.box b{display:block;font-size:15px;margin-bottom:4px;color:var(--accent)}.arrow{align-self:center;color:var(--muted);font-size:20px}
+.evalrow{display:flex;gap:14px;flex-wrap:wrap}.evalrow .card{flex:1;min-width:220px}.num{font-size:32px;font-weight:700}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+footer{padding:30px 0 60px;font-size:13px;color:var(--muted)}footer a{color:var(--accent)}
+@media(max-width:760px){.hero,.grid4{grid-template-columns:1fr}h1{font-size:30px}.big{font-size:64px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="kicker">Applied AI · Smart buildings</div>
+  <h1>Building Performance Copilot</h1>
+  <p class="lede">An evaluated AI agent that lets facilities, design and sustainability teams ask plain-English questions about how a building actually performs, and answers only from measured data, with the evidence attached.</p>
+  <div class="meta">Built by <a href="https://kianshafiei.github.io">Kian Shafiei</a> on the public ROBOD dataset: five rooms of SDE4, the net-zero energy building at the National University of Singapore (Sep–Dec 2021, 5-minute data). · <a id="gh" href="#">Code on GitHub</a></div>
+</div></header>
+
+<section><div class="wrap">
+  <h2>What the data says first</h2>
+  <p class="sub">Even in a net-zero building, rooms can spend a large share of their electricity while no one is in them. Occupancy comes from camera counts; electricity is lighting, plug loads, ceiling fans and fan-coil fans (shared HVAC plant excluded).</p>
+  <div class="hero">
+    <div><div class="big" id="bigpct">–</div><div class="bigcap">of <b id="bigroom">–</b>'s electricity was used while it was empty</div><div class="small" id="bigsub"></div></div>
+    <div class="card"><div class="chart"><canvas id="c1"></canvas></div><div class="small">Share of room-level electricity used while the room was empty</div></div>
+  </div>
+  <div class="card" style="margin-top:18px"><div class="chart"><canvas id="c2"></canvas></div><div class="small">Lecture Room 1 plug-load energy by hour of day (kWh, whole period), split by whether anyone was in the room. Plug loads never switch off overnight and peak in the morning while the room is empty.</div></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Ask the Copilot</h2>
+  <p class="sub">Pick a question. Each answer below was produced by running the real queries against the data; open the evidence to see every tool call, the SQL that ran and the rows it returned. <b>This public page runs without a language model</b> (fixed plans for these questions, so no API key is exposed); the live version takes free-form questions with Gemini or a local model.</p>
+  <div class="chips" id="chips"></div>
+  <div class="card" id="ans"></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>How it stays truthful</h2>
+  <p class="sub">The model plans; Python calculates. The design choices that matter more than the model:</p>
+  <div class="grid4">
+    <div class="card"><h3>Typed, read-only tools</h3><p>Five analysis tools with validated rooms, metrics and operators. SQL is built from checked arguments, never written by the model.</p></div>
+    <div class="card"><h3>Physics-aware rules</h3><p>Energy is summed, temperatures are averaged; the wrong one is rejected. Missing sensors stay missing, never zero. Shared AHU energy is never pinned on one room.</p></div>
+    <div class="card"><h3>Number guard</h3><p>Every figure in an answer must trace to a tool result. Anything else is flagged as unverified before the user sees it.</p></div>
+    <div class="card"><h3>Says "I can't"</h3><p>Explicit statuses (answered, partial, insufficient data, unsupported). No savings forecasts, causal claims or equipment control.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Evaluation</h2>
+  <p class="sub">Two layers, both in the repository with failures included.</p>
+  <div class="evalrow">
+    <div class="card"><div class="num" id="t1">–</div><div>Automated tests</div><div class="note">Every tool result checked against an independent pandas implementation, plus guardrail tests (wrong aggregation, missing sensors, shared AHU, injection) and the agent loop against mocked model replies.</div></div>
+    <div class="card"><div class="num" id="t2">–</div><div>Agent test suite (live model)</div><div class="note" id="t2n">32 questions incl. 25 adversarial ones written by a second model: refusals, prompt injection, unit traps, shared-plant traps.</div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Architecture</h2>
+  <div class="flow">
+    <div class="box"><b>Question</b>Facilities manager, architect or sustainability lead, in plain English</div><div class="arrow">→</div>
+    <div class="box"><b>Model plans</b>Gemini or a local model (Ollama) chooses tools and arguments; swappable</div><div class="arrow">→</div>
+    <div class="box"><b>Typed tools</b>Validated, read-only queries on DuckDB; results carry SQL, coverage and warnings</div><div class="arrow">→</div>
+    <div class="box"><b>Guarded answer</b>Cited figures, status, assumptions; unverified numbers flagged</div>
+  </div>
+  <p class="note">Python · DuckDB · Pydantic · Streamlit · pytest. Runs on a laptop; the model can be local so building data never leaves the organisation.</p>
+</div></section>
+
+<footer><div class="wrap">
+  Data: Tekler, Z.D. et al. (2022) ROBOD, room-level occupancy and building operation dataset. <i>Building Simulation</i>, 15, 2127–2137. <a href="https://github.com/ideas-lab-nus/robod">github.com/ideas-lab-nus/robod</a>. Findings describe Sep–Dec 2021 only and are not an assessment of SDE4's design.<br>
+  © Kian Shafiei · <a href="https://kianshafiei.github.io">kianshafiei.github.io</a> · <a href="https://linkedin.com/in/kianshafiei">LinkedIn</a>
+</div></footer>
+
+<script>
+const D=/*DATA*/null;
+const fmt=(x,d=0)=>Number(x).toFixed(d);
+document.getElementById('gh').href='https://github.com/kianshafiei/building-performance-copilot';
+const lead=D.empty[0];
+bigpct.textContent=fmt(lead.pct)+'%';bigroom.textContent=lead.name;
+bigsub.textContent=fmt(lead.kwh_empty)+' kWh over '+lead.days+' recorded days';
+Chart.defaults.font.family='system-ui,-apple-system,Segoe UI,Roboto,sans-serif';Chart.defaults.color='#5d6572';
+new Chart(c1,{type:'bar',data:{labels:D.empty.map(r=>r.name),datasets:[{data:D.empty.map(r=>r.pct),backgroundColor:D.empty.map((r,i)=>i?'#b9c0cb':'#c2410c'),borderRadius:4,barThickness:28}]},
+ options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw,1)+'% used while empty'}}},scales:{x:{max:100,ticks:{callback:v=>v+'%'},grid:{color:'#eef0f3'}},y:{grid:{display:false}}}}});
+const hrs=[...Array(24).keys()].map(h=>String(h).padStart(2,'0')+':00');
+new Chart(c2,{type:'bar',data:{labels:hrs,datasets:[{label:'Room empty',data:D.plug.empty,backgroundColor:'#c2410c',borderRadius:3},{label:'Room occupied',data:D.plug.occupied,backgroundColor:'#1f3a8a',borderRadius:3}]},
+ options:{maintainAspectRatio:false,plugins:{legend:{position:'top',align:'start'},tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.raw,1)+' kWh'}}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,title:{display:true,text:'kWh'},grid:{color:'#eef0f3'}}}}});
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function table(rows){rows=rows.filter(r=>!r.top_events);if(!rows.length)return'';const ks=Object.keys(rows[0]).filter(k=>!Array.isArray(rows[0][k])&&!['valid_samples','samples','function','occupants','height_m','first','last','cooling'].includes(k));
+ return '<table><tr>'+ks.map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr>'+rows.slice(0,24).map(r=>'<tr>'+ks.map(k=>'<td>'+esc(typeof r[k]==='number'?(Math.round(r[k]*100)/100):r[k])+'</td>').join('')+'</tr>').join('')+'</table>'}
+function show(i){document.querySelectorAll('.chip').forEach((c,j)=>c.classList.toggle('on',i===j));const t=D.traces[i];
+ let h='<div><span class="status '+t.status+'">'+t.status.replace('_',' ')+'</span><span class="small">'+t.calls.length+' tool call'+(t.calls.length===1?'':'s')+'</span></div><div class="answer">'+esc(t.answer)+'</div>';
+ if(!t.calls.length)h+='<div class="note">No tool was called: the request asks for an action outside a read-only analyst\'s scope.</div>';
+ t.calls.forEach(c=>{const r=c.result;h+='<details><summary>'+r.result_id+' · '+c.name+' → '+r.status+'</summary><pre>'+esc(JSON.stringify(c.args,null,1))+'</pre>'+(r.message?'<div class="note">'+esc(r.message)+'</div>':'')+table(r.rows||[])+(r.sql?'<pre>'+esc(r.sql.replace(/\s+/g,' '))+'</pre>':'')+(r.assumptions||[]).map(a=>'<div class="note">Assumption: '+esc(a)+'</div>').join('')+(r.warnings||[]).map(a=>'<div class="note">Warning: '+esc(a)+'</div>').join('')+'</details>'});
+ ans.innerHTML=h}
+D.traces.forEach((t,i)=>{const b=document.createElement('button');b.className='chip';b.textContent=t.question;b.onclick=()=>show(i);chips.appendChild(b)});show(0);
+const m=/(\d+) passed/.exec(D.tests);t1.textContent=m?m[1]+' / '+m[1]+' pass':D.tests;
+if(D.gemini){t2.textContent=D.gemini.passed+' / '+D.gemini.total;t2n.textContent+=' Model: '+D.gemini.model+', run '+D.gemini.when+'.'}else{t2.textContent='pending';}
+</script>
+</body>
+</html>

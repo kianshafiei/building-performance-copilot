@@ -1,0 +1,7 @@
+duckdb>=1.0
+pandas>=2.0
+pydantic>=2.0
+requests>=2.31
+streamlit>=1.40
+plotly>=5.0
+pytest>=8.0

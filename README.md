@@ -1,0 +1,71 @@
+# Building Performance Copilot
+
+An evaluated AI agent that lets facilities, design and sustainability teams ask plain-English questions about how a building actually performs. It answers **only from measured data**, shows its evidence, and says plainly when a question cannot be answered.
+
+**Live demo (no API key needed):** https://kianshafiei.github.io/building-performance-copilot/
+
+Built on [ROBOD](https://github.com/ideas-lab-nus/robod): five rooms of SDE4, the net-zero energy building at the National University of Singapore. The data covers 7 Sep to 23 Dec 2021 at 5-minute intervals and includes indoor air quality, Wi-Fi devices, end-use energy, HVAC operation, weather and camera-counted occupancy.
+
+## What it found
+
+| Question | Answer from the data |
+|---|---|
+| Which rooms use the most electricity while empty? | Lecture Room 1 used **55%** of its room-level electricity while nobody was in it (704 kWh over 29 recorded days). |
+| What is using it? | Mostly **plug loads**: 460 kWh while empty vs 245 kWh while occupied. They never switch off overnight and peak at 09:00–12:00 with the room empty. |
+| Did CO₂ exceed 1000 ppm while occupied? | **No.** The only sustained reading above 1000 ppm was in Lecture Room 2 at 03:40–05:10 on 16 Dec, when it was empty, which looks like a sensor or schedule anomaly. |
+| Could Wi-Fi replace occupancy sensors? | Possibly in lecture rooms: Wi-Fi devices vs camera counts correlate at r = 0.89 in Lecture Room 1 and 0.52–0.74 elsewhere. |
+
+The first finding is about operation, not design. Room-level electricity here means lighting, plug loads, ceiling fans and fan-coil fans. Shared HVAC plant is excluded.
+
+## How it stays truthful
+
+* **The model plans; Python calculates.** The language model only chooses tools and arguments. All numbers come from typed, read-only tools.
+* **Typed tools, no model-written SQL.** Rooms, metrics and operators are closed sets validated with Pydantic. SQL is built from checked arguments with bound parameters.
+* **Physics-aware rules:**
+  * Energy (interval kWh) is summed and temperatures/CO₂ are averaged; the wrong aggregation is rejected.
+  * Missing sensors stay missing, never zero.
+  * AHU and chilled-water energy is system-level, so it is never attributed to one room. Rooms 4 and 5 report identical AHU values.
+* **Number guard.** Every figure in the final answer must trace back to a tool result (within rounding). Anything else is flagged as *unverified*.
+* **Explicit statuses:** `ANSWERED`, `PARTIAL`, `INSUFFICIENT_DATA`, `UNSUPPORTED`, `CLARIFICATION`. It makes no savings forecasts, no causal claims and does not control equipment.
+
+```
+question → model plans (Gemini | Ollama | none) → typed tools on DuckDB → result envelope (rows, SQL, coverage, warnings) → guarded answer
+```
+
+## Evaluation
+
+* `tests/`: every tool result is checked against an **independent pandas implementation** (`eval/truth.py`, sharing no code with the DuckDB tools). There are also guardrail tests and the agent loop against mocked model replies. Run `pytest`.
+* `eval/`: 32 questions:
+  * 7 curated questions
+  * 25 adversarial questions written by a second model acting as a tester: refusals, prompt injection, unit and aggregation traps, shared-plant traps, savings bait.
+
+  Each case checks the status, the required figures (from the pandas truth), forbidden claims, tool use and unverified numbers. Results, **including failures**, are written to `eval/results/`.
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+pytest -q                                            # calculation + guardrail tests
+
+# free key from Google AI Studio; it stays on your machine
+export GEMINI_API_KEY=...                            # PowerShell: $env:GEMINI_API_KEY="..."
+python -m bpc "Which rooms use the most electricity while empty?"
+python -m eval.run --backend gemini --sleep 6        # full agent evaluation
+streamlit run app.py                                 # interactive app with evidence panel
+
+# fully local, no data leaves the machine
+ollama pull qwen2.5:7b-instruct && python -m bpc "..." --backend ollama
+
+python scripts/build_demo.py                         # rebuild the public demo page
+```
+
+Set `GEMINI_MODEL` to choose a different Gemini model.
+
+## Limitations
+
+* The data covers 29–47 days per room in late 2021 and only 5 rooms; findings describe that period, not the building's design.
+* "Empty" means camera count = 0 for a 5-minute interval. Some empty-time electricity is legitimate standby and needs a site check.
+* Temperature against setpoint is not a comfort assessment: there are no radiant temperature, air speed or survey data.
+* The public page runs fixed plans for its example questions (no language model). Free-form questions need the local or API-backed version.
+
+Data: Tekler, Z.D. et al. (2022) *ROBOD, room-level occupancy and building operation dataset*, Building Simulation 15, 2127–2137. Code: MIT © Kian Shafiei.
