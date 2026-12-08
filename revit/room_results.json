@@ -1,0 +1,76 @@
+{
+  "dataset": "ROBOD v1 (ideas-lab-nus/robod), SDE4, National University of Singapore, 7 Sep - 23 Dec 2021, 5-min interval, UTC+08:00",
+  "metric": "pct_electricity_empty",
+  "rooms": [
+    {
+      "robod_room": 1,
+      "name": "Lecture Room 1",
+      "level": 4,
+      "area_m2": 118.6,
+      "height_m": 4.1,
+      "pct_electricity_empty": 54.8,
+      "kwh_empty": 704.0,
+      "kwh_total": 1285.1,
+      "days_recorded": 29,
+      "occupied_mean_temp_c": 27.0,
+      "occupied_p95_co2_ppm": 635,
+      "occupant_hours": 1115
+    },
+    {
+      "robod_room": 2,
+      "name": "Lecture Room 2",
+      "level": 4,
+      "area_m2": 53.7,
+      "height_m": 4.1,
+      "pct_electricity_empty": 38.5,
+      "kwh_empty": 212.1,
+      "kwh_total": 551.2,
+      "days_recorded": 29,
+      "occupied_mean_temp_c": 25.8,
+      "occupied_p95_co2_ppm": 597,
+      "occupant_hours": 841
+    },
+    {
+      "robod_room": 3,
+      "name": "Admin Office",
+      "level": 5,
+      "area_m2": 98.4,
+      "height_m": 4.2,
+      "pct_electricity_empty": 52.9,
+      "kwh_empty": 264.3,
+      "kwh_total": 499.4,
+      "days_recorded": 29,
+      "occupied_mean_temp_c": 27.4,
+      "occupied_p95_co2_ppm": 716,
+      "occupant_hours": 1081
+    },
+    {
+      "robod_room": 4,
+      "name": "Research Office",
+      "level": 3,
+      "area_m2": 141.9,
+      "height_m": 4.1,
+      "pct_electricity_empty": 23.5,
+      "kwh_empty": 423.0,
+      "kwh_total": 1796.2,
+      "days_recorded": 47,
+      "occupied_mean_temp_c": 27.4,
+      "occupied_p95_co2_ppm": 638,
+      "occupant_hours": 3760
+    },
+    {
+      "robod_room": 5,
+      "name": "Library",
+      "level": 2,
+      "area_m2": 182.8,
+      "height_m": 7.5,
+      "pct_electricity_empty": 29.5,
+      "kwh_empty": 230.1,
+      "kwh_total": 780.8,
+      "days_recorded": 47,
+      "occupied_mean_temp_c": 28.5,
+      "occupied_p95_co2_ppm": 543,
+      "occupant_hours": 2105
+    }
+  ]
+}
