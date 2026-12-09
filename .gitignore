@@ -1,6 +1,10 @@
 __pycache__/
 .pytest_cache/
 .env
+.env.*
+.venv/
+.ruff_cache/
+work/
 *.pyc
 revit/addin/out/
 revit/addin/src/obj/

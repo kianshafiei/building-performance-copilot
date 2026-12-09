@@ -47,7 +47,6 @@ def test_ollama_loop(monkeypatch):
 
 
 def test_nan_results_are_sent_as_null():
-    import math
     from bpc.agent import _clean
     out = _clean({"rows": [{"value": float("nan")}, {"value": float("inf")}, {"value": 1.5}], "n": 2})
     assert out["rows"][0]["value"] is None and out["rows"][1]["value"] is None and out["rows"][2]["value"] == 1.5

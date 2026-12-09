@@ -14,7 +14,7 @@ import itertools
 from datetime import date
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field
 
 from .catalog import DATASET, INTERVAL_MIN, METRICS, ROOMS, ROOM_ELECTRICAL, Kind, kind, unit
 from .data import connect
@@ -37,20 +37,25 @@ class Scope(BaseModel):
     def where(self) -> tuple[str, list]:
         w, p = [f"room IN ({','.join('?' * len(self.rooms))})"], list(self.rooms)
         if self.start:
-            w.append("ts >= ?"); p.append(str(self.start))
+            w.append("ts >= ?")
+            p.append(str(self.start))
         if self.end:
-            w.append("ts < CAST(? AS DATE) + INTERVAL 1 DAY"); p.append(str(self.end))
+            w.append("ts < CAST(? AS DATE) + INTERVAL 1 DAY")
+            p.append(str(self.end))
         if self.occupancy == "occupied":
             w.append("occupant_count > 0")
         elif self.occupancy == "empty":
             w.append("occupant_count = 0")
         if self.hour_from is not None and self.hour_to is not None and self.hour_from > self.hour_to:
-            w.append("(hour(ts) >= ? OR hour(ts) <= ?)"); p += [self.hour_from, self.hour_to]
+            w.append("(hour(ts) >= ? OR hour(ts) <= ?)")
+            p += [self.hour_from, self.hour_to]
         else:
             if self.hour_from is not None:
-                w.append("hour(ts) >= ?"); p.append(self.hour_from)
+                w.append("hour(ts) >= ?")
+                p.append(self.hour_from)
             if self.hour_to is not None:
-                w.append("hour(ts) <= ?"); p.append(self.hour_to)
+                w.append("hour(ts) <= ?")
+                p.append(self.hour_to)
         if self.weekdays_only:
             w.append("isodow(ts) <= 5")
         return " AND ".join(w), p

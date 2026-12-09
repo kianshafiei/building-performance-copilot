@@ -1,5 +1,7 @@
 # Building Performance Copilot
 
+[![CI](https://github.com/kianshafiei/building-performance-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/kianshafiei/building-performance-copilot/actions/workflows/ci.yml)
+
 An evaluated AI agent that lets facilities, design and sustainability teams ask plain-English questions about how a building actually performs. It answers **only from measured data**, shows its evidence, and says plainly when a question cannot be answered.
 
 **Live demo (no API key needed):** https://kianshafiei.github.io/building-performance-copilot/ · **90-second film:** [docs/film.mp4](docs/film.mp4)
@@ -72,6 +74,41 @@ python scripts/build_demo.py                         # rebuild the public demo p
 ```
 
 Set `GEMINI_MODEL` to choose a different Gemini model.
+
+## Run with Docker
+
+Install Docker Desktop with its Linux-container engine running (on Windows, enable WSL 2 and restart if requested). From the repository directory:
+
+```bash
+docker compose build
+docker compose run --rm tests
+docker compose up -d app
+```
+
+Open http://localhost:8000 for the existing static demo. Stop it with `docker compose down`.
+The demo serves only `docs/`, uses its existing measured-data examples, and needs no API key.
+The image uses `python:3.11-slim`, an unprivileged user (UID 10001), and exact Python dependency versions in `requirements.txt`.
+The base image tag can receive upstream updates; it is not pinned to an immutable image digest.
+
+For a free-form CLI question, set `GEMINI_API_KEY` in your shell and run:
+
+```bash
+docker compose run --rm app python -m bpc "Which rooms use the most electricity while empty?"
+```
+
+Compose passes the key to the app at runtime; it is never included in the image. Do not put keys in source files or commits.
+The tests service receives no key and runs with networking disabled. Its model responses are mocked; its calculation tests use the real, included ROBOD CSV files.
+
+CI runs Ruff and pytest on Python 3.11 for pushes and pull requests, then builds the Docker image, runs the same tests without networking, and checks that the demo serves successfully as a non-root user. No GitHub secrets are required.
+To run the same Python checks outside Docker:
+
+```bash
+python -m pip install -r requirements.txt
+python -m ruff check .
+python -m pytest -q
+```
+
+Data source: [ROBOD](https://github.com/ideas-lab-nus/robod). The existing [data notes](data/README.md) report that upstream provides **no explicit data licence**; no commercial-use permission is claimed. The MIT licence in this repository applies to its code, not automatically to the dataset.
 
 ## Limitations
 

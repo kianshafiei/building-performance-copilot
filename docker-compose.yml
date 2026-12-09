@@ -1,0 +1,11 @@
+services:
+  tests:
+    build: .
+    command: ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+    network_mode: none
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
