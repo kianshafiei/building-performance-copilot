@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>Building Performance Copilot</Name>
+    <Assembly>BpcRevit\BpcRevit.dll</Assembly>
+    <AddInId>3b8e1d42-6c5a-4f0e-9a7d-81c2e4f5b6a9</AddInId>
+    <FullClassName>BpcRevit.App</FullClassName>
+    <VendorId>KSHA</VendorId>
+    <VendorDescription>Kian Shafiei</VendorDescription>
+  </AddIn>
+</RevitAddIns>

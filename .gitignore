@@ -2,3 +2,6 @@ __pycache__/
 .pytest_cache/
 .env
 *.pyc
+revit/addin/out/
+revit/addin/src/obj/
+revit/addin/build_log.txt

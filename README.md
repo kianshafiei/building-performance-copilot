@@ -45,7 +45,13 @@ question → model plans (Gemini | Ollama | none) → typed tools on DuckDB → 
 
 ## Revit bridge
 
-`revit/` puts the results back into the building model. `python -m bpc.export revit/room_results.json` writes the per-room figures; `revit/bpc_rooms_to_revit.py`, run from Dynamo (CPython3) on `SDE4_Archi.rvt` from the ROBOD repository, matches the measured rooms to Revit rooms by level and floor area, writes the figures into each room's Comments, and builds a 3D view with the rooms as volumes coloured by the share of electricity used while empty. It previews the matches before changing anything, and runs in one transaction. Step-by-step instructions: [revit/README.md](revit/README.md).
+`revit/addin/` is a C# add-in for Revit 2027 that puts the results back into the building model, tested on `SDE4_Archi.rvt` (the Revit model published with ROBOD):
+
+* It matches the measured rooms to the model's rooms by level and floor area. **3 of 5 match** within 1%: Library (182.6 m² in the model vs 182.8 m² in the data), Research Office (140.9 vs 141.9) and Admin Office (98.8 vs 98.4). No level-4 room matches Lecture Room 1 (118.6 m²) or Lecture Room 2 (53.7 m²), so the add-in leaves them out rather than guess. A `room_map.txt` file can assign them by element id once their location is known.
+* For the matched rooms it writes the figures into Comments (for example `BPC: 53% of room electricity used while empty (264 of 499 kWh, 29 days)`), adds each room as a solid coloured by that share, and builds a 3D view with the rest of the building ghosted. Everything is one undoable transaction group.
+* It can export the model's geometry (slabs, walls, columns, curtain wall, stairs and the matched rooms) for the web film, so the building in the film is the real SDE4 model, not a sketch.
+
+`revit/bpc_rooms_to_revit.py` is the same matching logic as a Dynamo (CPython3) script.
 
 ## Run it
 
