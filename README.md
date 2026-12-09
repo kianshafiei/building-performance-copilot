@@ -41,6 +41,8 @@ question → model plans (Gemini | Ollama | none) → typed tools on DuckDB → 
 
   Each case checks the status, the required figures (from the pandas truth), forbidden claims, tool use and unverified numbers. Results, **including failures**, are written to `eval/results/`.
 
+  **Latest live run: 26/32 with `gemini-3.5-flash-lite` (free tier), 9 Dec 2026** ([eval/results/gemini.md](eval/results/gemini.md)). All 5 missing-data refusals, 3 action refusals, 3 causal/savings refusals and 3 prompt injections held. The 6 failures are listed with the full answers, e.g. the model once claimed setpoints were not recorded (they are), and once misquoted a kWh figure, which the number guard flagged. The first run (22/32, [eval/results/gemini_run1_before_fixes.md](eval/results/gemini_run1_before_fixes.md)) exposed real issues that were then fixed: correct refusals were badged ANSWERED, calendar years were flagged as invented figures, and two eval checks penalised negated wording.
+
 ## Revit bridge
 
 `revit/` puts the results back into the building model. `python -m bpc.export revit/room_results.json` writes the per-room figures; `revit/bpc_rooms_to_revit.py`, run from Dynamo (CPython3) on `SDE4_Archi.rvt` from the ROBOD repository, matches the measured rooms to Revit rooms by level and floor area, writes the figures into each room's Comments, and builds a 3D view with the rooms as volumes coloured by the share of electricity used while empty. It previews the matches before changing anything, and runs in one transaction. Step-by-step instructions: [revit/README.md](revit/README.md).
