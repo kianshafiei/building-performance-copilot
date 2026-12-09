@@ -72,3 +72,21 @@ def test_gemini_retries_after_rate_limit(monkeypatch):
     g = A.Gemini(key="test")
     assert g.run("hi", A.Turn(question="hi")) == "ok"
     assert not replies
+
+
+def test_years_are_not_flagged_as_unverified():
+    from bpc.guard import unsupported_numbers
+    assert unsupported_numbers("The data covers Sep to Dec 2021 only.", []) == []
+    assert unsupported_numbers("It used 2021 kWh.", []) == ["2021"]
+
+
+def test_model_refusal_sets_status(monkeypatch):
+    import bpc.agent as A
+
+    class Fake:
+        name, model = "fake", "fake"
+        def run(self, q, turn):
+            turn.calls.append({"name": "list_rooms", "args": {}, "result": {"status": "ANSWERED", "rows": []}})
+            return "Cannot be answered from this data: supply airflow is not measured in Lecture Room 1."
+    monkeypatch.setitem(A.BACKENDS, "fake", Fake)
+    assert A.ask("airflow per person?", "fake").status == "INSUFFICIENT_DATA"

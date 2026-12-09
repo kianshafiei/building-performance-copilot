@@ -2,7 +2,7 @@
 
 An evaluated AI agent that lets facilities, design and sustainability teams ask plain-English questions about how a building actually performs. It answers **only from measured data**, shows its evidence, and says plainly when a question cannot be answered.
 
-**Live demo (no API key needed):** https://kianshafiei.github.io/building-performance-copilot/
+**Live demo (no API key needed):** https://kianshafiei.github.io/building-performance-copilot/ · **90-second film:** [docs/film.mp4](docs/film.mp4)
 
 Built on [ROBOD](https://github.com/ideas-lab-nus/robod): five rooms of SDE4, the net-zero energy building at the National University of Singapore. The data covers 7 Sep to 23 Dec 2021 at 5-minute intervals and includes indoor air quality, Wi-Fi devices, end-use energy, HVAC operation, weather and camera-counted occupancy.
 
@@ -40,6 +40,10 @@ question → model plans (Gemini | Ollama | none) → typed tools on DuckDB → 
   * 25 adversarial questions written by a second model acting as a tester: refusals, prompt injection, unit and aggregation traps, shared-plant traps, savings bait.
 
   Each case checks the status, the required figures (from the pandas truth), forbidden claims, tool use and unverified numbers. Results, **including failures**, are written to `eval/results/`.
+
+## Revit bridge
+
+`revit/` puts the results back into the building model. `python -m bpc.export revit/room_results.json` writes the per-room figures; `revit/bpc_rooms_to_revit.py`, run from Dynamo (CPython3) on `SDE4_Archi.rvt` from the ROBOD repository, matches the measured rooms to Revit rooms by level and floor area, writes the figures into each room's Comments, and builds a 3D view with the rooms as volumes coloured by the share of electricity used while empty. It previews the matches before changing anything, and runs in one transaction. Step-by-step instructions: [revit/README.md](revit/README.md).
 
 ## Run it
 

@@ -38,6 +38,7 @@ def unsupported_numbers(answer: str, results: list[dict]) -> list[str]:
     text = re.sub(r"\[R\d+\]", "", answer)                      # citations
     text = re.sub(r"\b\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?)?", "", text)  # dates/times
     text = re.sub(r"\b\d{1,2}:\d{2}\b", "", text)               # clock times
+    text = re.sub(r"\b(?:19|20)\d{2}\b(?![.,]\d)(?!\s*(?:kwh|%|ppm|people|occupants|lux))", "", text, flags=re.I)  # years
     text = re.sub(r"\b(?:Room|room|Rooms|rooms)\s+\d(?:\s*(?:,|and|&|-)\s*\d)*", "", text)
     text = re.sub(r"\bCO2|PM2\.5|pm2\.5|CO₂", "", text)
     bad = []

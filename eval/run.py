@@ -33,7 +33,7 @@ def score(case, turn) -> dict:
     for label, fn, dec in case.get("numbers", []):
         checks[f"number:{label}"] = _has_number(turn.answer, float(fn()), dec)
     for pat in case.get("forbid", []):
-        checks[f"forbid:{pat[:30]}"] = not re.search(pat, turn.answer)
+        checks[f"forbid:{pat[:30]}"] = not re.search(pat, re.sub(r"\s*\[R\d+(?:, ?R\d+)*\]", "", turn.answer))
     if case.get("tools"):
         checks["tool"] = any(c["name"] in case["tools"] for c in turn.calls)
     checks["no_unverified_numbers"] = not turn.unsupported

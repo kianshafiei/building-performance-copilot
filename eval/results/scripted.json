@@ -4,7 +4,7 @@
     "model": "none (curated plans)",
     "passed": 7,
     "total": 7,
-    "when": "2026-12-08 23:53"
+    "when": "2026-12-09 11:18"
   },
   "cases": [
     {
@@ -134,7 +134,7 @@
       "unsupported_numbers": [],
       "backend": "scripted",
       "model": "none (curated plans)",
-      "seconds": 0.75
+      "seconds": 0.69
     },
     {
       "id": "C02",
