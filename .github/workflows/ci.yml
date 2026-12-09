@@ -27,7 +27,7 @@ jobs:
         run: docker compose run --build --rm tests
       - name: Check demo and non-root user
         run: |
-          docker compose up -d app
+          docker compose up -d --wait --wait-timeout 60 app
           test "$(docker compose exec -T app id -u)" = "10001"
           curl --fail --retry 10 --retry-connrefused --retry-delay 2 http://localhost:8000/ -o /tmp/demo.html
           cmp docs/index.html /tmp/demo.html
