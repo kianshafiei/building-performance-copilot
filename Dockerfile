@@ -17,4 +17,4 @@ COPY --chown=appuser:appuser tests ./tests
 COPY --chown=appuser:appuser pyproject.toml app.py ./
 USER appuser
 EXPOSE 8000
-CMD ["python", "-m", "http.server", "8000", "--bind", "0.0.0.0", "--directory", "docs"]
+CMD ["python", "-m", "bpc.web"]

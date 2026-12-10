@@ -110,6 +110,21 @@ python -m pytest -q
 
 Data source: [ROBOD](https://github.com/ideas-lab-nus/robod). The existing [data notes](data/README.md) report that upstream provides **no explicit data licence**; no commercial-use permission is claimed. The MIT licence in this repository applies to its code, not automatically to the dataset.
 
+## Hosted question page and fallback
+
+The Docker image now runs `python -m bpc.web`. It serves the existing evidence dashboard at `/`, the question page at `/ask.html`, and a readiness check at `/healthz`.
+
+- Without `GEMINI_API_KEY`, example questions return the real computed answers in `docs/demo-cache.json`.
+- `BPC_DEMO_MODE=true` forces this key-free mode even if a key is present. This is the default in `render.yaml`.
+- To enable live answers, turn demo mode off and add `GEMINI_API_KEY` **only as a secret environment variable in the host dashboard**. Never put it in the Blueprint, browser JavaScript, image, or repository.
+- Provider errors, including quota exhaustion, fall back to the matching cached example. Unknown questions receive an explicit unsupported response rather than an unrelated cached answer.
+- Live requests are limited to six question requests per minute across the single server process, one at a time. A provider failure starts a 60-second cooldown; each provider POST has one attempt. This is a small portfolio demo, not a production rate limiter.
+- The UI labels cached and live results separately. No visitor questions are written to application access logs.
+
+Recompute the cache after changing data or tool logic with `python scripts/build_cache.py`. Its provenance records CSV SHA-256 hashes and the computation timestamp. The values come from scripted tool queries on the included dataset, not model-generated data.
+
+Deploy `render.yaml` as a Render Blueprint, or create a **Docker Web Service** from this repository with the **Free** instance type and health-check path `/healthz`. No payment card is required for Render's free web service. Free instances sleep when idle and can take time to wake. The live URL will be recorded after a successful deployment.
+
 ## Limitations
 
 * The data covers 29–47 days per room in late 2021 and only 5 rooms; findings describe that period, not the building's design.

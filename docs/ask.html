@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ask · Building Performance Copilot</title>
+<style>
+body{font:17px/1.6 system-ui,sans-serif;background:#fafbfc;color:#14171c;margin:0}main{max-width:850px;margin:60px auto;padding:0 24px}a{color:#1f3a8a}h1{line-height:1.15}p{max-width:740px}label{display:block;font-weight:600;margin-top:20px}select,textarea,button{font:inherit;padding:12px;border:1px solid #bcc3cc;border-radius:6px;box-sizing:border-box}select,textarea{width:100%;background:white}button{background:#1f3a8a;color:white;cursor:pointer;margin:16px 0}button:disabled{opacity:.5}#result{background:white;border:1px solid #e3e6eb;border-radius:10px;padding:22px;margin-top:16px}#answer{white-space:pre-wrap}#mode{font-weight:600;color:#1f3a8a}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}small{color:#5d6572}
+</style></head><body><main>
+<a href="/">← Evidence dashboard</a><h1>Ask about the building</h1>
+<p>Answers use the recorded ROBOD measurements. When the live model is unavailable, example questions return cached answers computed from the same data. Cached answers are clearly labelled.</p>
+<form id="form"><label for="examples">Choose an example</label><select id="examples"><option value="">Loading examples…</option></select>
+<label for="question">Your question</label><textarea id="question" rows="3" maxlength="500" required></textarea>
+<small>Free-form questions need an available live model. Don’t include personal or confidential information.</small><br>
+<button id="submit" type="submit">Ask the copilot</button></form>
+<section id="result" hidden aria-live="polite"><div id="mode"></div><small id="reason"></small><p id="answer"></p><details><summary>Computed evidence</summary><pre id="evidence"></pre></details></section>
+<script>
+const examples=document.getElementById('examples'), question=document.getElementById('question');
+let cache;
+fetch('/demo-cache.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{
+ cache=data; examples.replaceChildren(new Option('Choose a recorded-data question',''));
+ data.traces.forEach(t=>examples.add(new Option(t.question,t.question)));
+}).catch(()=>{examples.replaceChildren(new Option('Examples unavailable',''));});
+examples.addEventListener('change',()=>{question.value=examples.value});
+document.getElementById('form').addEventListener('submit',async event=>{
+ event.preventDefault();const button=document.getElementById('submit');button.disabled=true;button.textContent='Checking…';
+ let data;
+ try{const response=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:question.value})});if(!response.ok)throw Error();data=await response.json();}
+ catch{const trace=cache?.traces.find(t=>t.question.trim().toLowerCase()===question.value.trim().toLowerCase());data={...(trace||{status:'UNSUPPORTED',answer:'No cached answer matches. Choose one of the listed examples.',calls:[]}),mode:'cached_demo',reason:'The hosted API is unavailable; using the published data cache.'};}
+ document.getElementById('result').hidden=false;document.getElementById('mode').textContent=(data.mode==='live'?'Live model':'Cached demo')+' · '+data.status;
+ document.getElementById('reason').textContent=data.reason;document.getElementById('answer').textContent=data.answer;
+ document.getElementById('evidence').textContent=JSON.stringify(data.calls,null,2);button.disabled=false;button.textContent='Ask the copilot';
+});
+</script></main></body></html>

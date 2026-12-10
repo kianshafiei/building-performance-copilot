@@ -142,9 +142,10 @@ class Gemini:
     name = "gemini"
     _last = 0.0
 
-    def __init__(self, model=None, key=None):
+    def __init__(self, model=None, key=None, retries=8):
         self.model = model or os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
         self.key = key or os.environ.get("GEMINI_API_KEY")
+        self.retries = retries
         self.min_interval = float(os.environ.get("GEMINI_MIN_INTERVAL", "0"))
         self.timeout = float(os.environ.get("GEMINI_TIMEOUT", "90"))
         self.debug = bool(os.environ.get("GEMINI_DEBUG"))
@@ -175,8 +176,9 @@ class Gemini:
         return "I could not complete this within the step limit."
 
 
-    def _post(self, url, payload, tries=8):
+    def _post(self, url, payload, tries=None):
         """POST with pacing and backoff: the free tier allows only a few requests per minute."""
+        tries = self.retries if tries is None else tries
         for attempt in range(tries):
             wait = self.min_interval - (time.time() - Gemini._last)
             if wait > 0:
