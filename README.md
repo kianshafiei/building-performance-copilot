@@ -4,7 +4,7 @@
 
 An evaluated AI agent that lets facilities, design and sustainability teams ask plain-English questions about how a building actually performs. It answers **only from measured data**, shows its evidence, and says plainly when a question cannot be answered.
 
-**Live demo (no API key needed):** https://kianshafiei.github.io/building-performance-copilot/ · **90-second film:** [docs/film.mp4](docs/film.mp4)
+**Live Docker demo (no API key needed):** https://building-performance-copilot.onrender.com/ · **Ask the copilot:** https://building-performance-copilot.onrender.com/ask.html · **Static mirror:** https://kianshafiei.github.io/building-performance-copilot/ · **90-second film:** [docs/film.mp4](docs/film.mp4)
 
 Built on [ROBOD](https://github.com/ideas-lab-nus/robod): five rooms of SDE4, the net-zero energy building at the National University of Singapore. The data covers 7 Sep to 23 Dec 2021 at 5-minute intervals and includes indoor air quality, Wi-Fi devices, end-use energy, HVAC operation, weather and camera-counted occupancy.
 
@@ -121,9 +121,9 @@ The Docker image now runs `python -m bpc.web`. It serves the existing evidence d
 - Live requests are limited to six question requests per minute across the single server process, one at a time. A provider failure starts a 60-second cooldown; each provider POST has one attempt. This is a small portfolio demo, not a production rate limiter.
 - The UI labels cached and live results separately. No visitor questions are written to application access logs.
 
-Recompute the cache after changing data or tool logic with `python scripts/build_cache.py`. Its provenance records CSV SHA-256 hashes and the computation timestamp. The values come from scripted tool queries on the included dataset, not model-generated data.
+Recompute the cache after changing data or tool logic with `python scripts/build_cache.py`. Its provenance records CSV SHA-256 hashes (CRLF normalized to LF for Windows/Linux consistency) and the computation timestamp. The values come from scripted tool queries on the included dataset, not model-generated data.
 
-Deploy `render.yaml` as a Render Blueprint, or create a **Docker Web Service** from this repository with the **Free** instance type and health-check path `/healthz`. No payment card is required for Render's free web service. Free instances sleep when idle and can take time to wake. The live URL will be recorded after a successful deployment.
+Deploy `render.yaml` as a Render Blueprint, or create a **Docker Web Service** from this repository with the **Free** instance type and health-check path `/healthz`. No payment card is required for Render's free web service. Free instances sleep when idle and can take time to wake. Live deployment: https://building-performance-copilot.onrender.com/ (Docker Free, demo mode enabled; no Gemini key configured). On 11 December 2026, all seven public cached answers and their evidence matched the published cache, both HTML pages responded, and an unknown question was refused. Seven sequential warm API requests took 0.279–0.499 seconds each from the development laptop; this is an observed sample, not a latency guarantee. Provider-quota fallback was tested with mocked errors, not a live Gemini API key.
 
 ## Limitations
 

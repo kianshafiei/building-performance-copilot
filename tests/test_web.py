@@ -31,7 +31,8 @@ def test_missing_key_returns_real_cached_evidence(demo):
 def test_cache_matches_checked_in_dataset(demo):
     root = Path(__file__).resolve().parents[1]
     for name, expected in demo.cache["data_sha256"].items():
-        assert hashlib.sha256((root / "data" / name).read_bytes()).hexdigest() == expected
+        csv_bytes = (root / "data" / name).read_bytes().replace(b"\r\n", b"\n")
+        assert hashlib.sha256(csv_bytes).hexdigest() == expected
 
 
 def test_unknown_question_never_gets_an_unrelated_answer(demo):

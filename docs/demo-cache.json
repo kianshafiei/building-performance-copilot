@@ -1,12 +1,13 @@
 {
-  "generated_at": "2026-12-10T12:55:53.340139+00:00",
+  "generated_at": "2026-12-11T19:00:54.298630+00:00",
   "source": "ROBOD CSV files included in data/; scripted tool queries, no LLM",
+  "data_hash_encoding": "SHA-256 of CSV bytes with CRLF normalized to LF",
   "data_sha256": {
-    "combined_Room1.csv": "c63a380802e0f1ec1cf6d8a122a80ec53219a47c2b5533476f94c59c708e9b67",
-    "combined_Room2.csv": "a0554ec258d2d02ccba9962a875a41d6afc1ac5aee54564082bc26958fa690e1",
-    "combined_Room3.csv": "eda06d462d1241607817872dfbe0184ccbd9bfd244c7b69d08806d3117dacbf9",
-    "combined_Room4.csv": "311a7030645bd6c07c236d8b364e5960bdbec662b49b016dbe4b53d6d9559152",
-    "combined_Room5.csv": "12266326b12f97c6b6b2ec6b787bc53749bad300c4455185ba387a3873f10596"
+    "combined_Room1.csv": "34a3d7a1946945c5321f06fbe38639d74e47e40fdd0df086c635d3ed73a63f3d",
+    "combined_Room2.csv": "ac9a34cd7149814bc31be26c75d0481c6c205e3cc0e0775d42f963b86a90941f",
+    "combined_Room3.csv": "be7dcfabe03ee398a54c680fc338ac1768d2a099dff14f9f3f2baab92bdddaab",
+    "combined_Room4.csv": "efb330e418cc99ccd90ccedb5cc2680c9e698f3534e5960a3bc59aa89673ffe7",
+    "combined_Room5.csv": "3105abcc33ac2a70389b4249f0df2c9345ea2e47c307fcf7bb89c045f49666ec"
   },
   "traces": [
     {
@@ -127,7 +128,7 @@
       "unsupported_numbers": [],
       "backend": "scripted",
       "model": "none (curated plans)",
-      "seconds": 4.74
+      "seconds": 3.54
     },
     {
       "question": "What is using electricity in Lecture Room 1 when it is empty?",
@@ -1025,7 +1026,7 @@
       "unsupported_numbers": [],
       "backend": "scripted",
       "model": "none (curated plans)",
-      "seconds": 0.05
+      "seconds": 0.03
     },
     {
       "question": "How close did each room stay to its cooling setpoint while occupied?",
@@ -1194,7 +1195,7 @@
       "unsupported_numbers": [],
       "backend": "scripted",
       "model": "none (curated plans)",
-      "seconds": 0.03
+      "seconds": 0.02
     },
     {
       "question": "What was the supply airflow per person in Lecture Room 1?",

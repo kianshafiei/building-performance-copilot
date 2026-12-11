@@ -15,8 +15,9 @@ def main():
     cache = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source": "ROBOD CSV files included in data/; scripted tool queries, no LLM",
+        "data_hash_encoding": "SHA-256 of CSV bytes with CRLF normalized to LF",
         "data_sha256": {
-            p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+            p.name: hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
             for p in sorted((ROOT / "data").glob("*.csv"))
         },
         "traces": [_clean(ask(p["question"], "scripted").to_dict()) for p in PLANS],
